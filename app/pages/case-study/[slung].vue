@@ -6,7 +6,7 @@ const slung = ref(useRoute().params.slung);
 
 // fetch the data from the api
 const { data, error, pending, status } = await useFetch(
-  useRuntimeConfig().public.baseUrl + `/software/${slung.value}`,
+  useRuntimeConfig().public.baseUrl + `/public/software/${slung.value}`,
   {
     method: "get",
     headers: {
@@ -41,7 +41,7 @@ useHead({
     <div>
       <div
         :style="{ 'background-color': (data as any)?.barColor }"
-        class="h-20 md:h-24 px-10 md:px-20 lg:px-30 border-y-1 border-blue-100"
+        class="h-20 md:h-24 px-10 md:px-20 lg:px-30 border-y border-blue-100"
       >
         <NuxtImg
           format="webp"

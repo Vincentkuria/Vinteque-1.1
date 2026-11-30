@@ -2,7 +2,7 @@
 const slung = ref(useRoute().params.slung);
 
 const { data, status } = await useFetch(
-  useRuntimeConfig().public.baseUrl + `/blogs/${slung.value}`,
+  useRuntimeConfig().public.baseUrl + `/public/blogs/${slung.value}`,
   {
     method: "get",
     headers: {

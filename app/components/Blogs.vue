@@ -2,18 +2,22 @@
 import { Delete, Edit, PlusCircle, Trash2 } from "lucide-vue-next";
 import { useForm, Field as VeeField } from "vee-validate";
 import Field from "./ui/field/Field.vue";
-import FieldLabel from "./ui/field/FieldLabel.vue";
 import Input from "./ui/input/Input.vue";
-import FieldError from "./ui/field/FieldError.vue";
 import Select from "./ui/select/Select.vue";
 import SelectTrigger from "./ui/select/SelectTrigger.vue";
 import SelectValue from "./ui/select/SelectValue.vue";
 import SelectContent from "./ui/select/SelectContent.vue";
 import SelectLabel from "./ui/select/SelectLabel.vue";
 import SelectItem from "./ui/select/SelectItem.vue";
+import FieldError from "./ui/field/FieldError.vue";
+import { toast } from "vue-sonner";
 
 const currentPage = ref(1);
 const pageSize = ref(10);
+const bodyErrors=ref<Array<string>>([])
+const statusErrors=ref<Array<string>>([])
+const imgErrors=ref<Array<string>>([])
+const titleErrors=ref<Array<string>>([])
 
 const { data, refresh, status } = await useFetch(
   useRuntimeConfig().public.baseUrl + "/blogs",
@@ -25,76 +29,283 @@ const { data, refresh, status } = await useFetch(
     }),
   },
 );
+const editorElement = ref<HTMLElement | null>(null)
+const quill = ref<any>(null)
+const open = ref(false)
+const drawer=ref({
+  title:'New Blog',
+  subtitle:'This is a new blog'
+})
+const blogForm=ref({
+  id:null as string | null,
+  title: '',
+  heroImg: null as File | null,
+  status: 'draft',
+  body: ''
+})
 
-const deleteBlog = (id: string) => {};
+watch(open, async (isOpen) => {
+  blogForm.value.heroImg = null
+
+  if(blogForm.value.id){
+    drawer.value.title="Updating Blog"
+    drawer.value.subtitle="You are updating a blog"
+  }else{
+    drawer.value={
+  title:'New Blog',
+  subtitle:'This is a new blog'
+}
+  }
+
+  if (!isOpen) return
+
+  await nextTick()
+
+  const { default: Quill } = await import('quill')
+
+  quill.value = new Quill(editorElement.value!, {
+    theme: 'snow',
+    placeholder: 'Write something...',
+    modules: {
+      toolbar: [
+        ['bold', 'italic', 'underline'],
+        [{ header: [1, 2, 3, false] }],
+        [{ list: 'ordered' }, { list: 'bullet' }],
+        ['link', 'image'],
+        ['clean']
+      ]
+    }
+  })
+
+  // Restore previously entered content
+  quill.value.root.innerHTML = blogForm.value.body || ''
+
+  // Listen for changes
+  quill.value.on('text-change', () => {
+    const html = quill.value.root.innerHTML
+    if(!html){
+      bodyErrors.value.push("the body is required")
+    }else{
+      bodyErrors.value=[]
+    }
+
+    blogForm.value.body = html
+  })
+
+}, { flush: 'post' })
+
+const handleSubmit= async() =>{
+  if (blogForm.value.id){
+    await updateBlog()
+  }else{
+    await uploadBlog()
+  }
+}
+
+const updateBlog= async () =>{
+
+if(!blogForm.value.title){
+    titleErrors.value.push("the title is required")
+  }else{
+    titleErrors.value=[]
+  }
+
+  if(!blogForm.value.body){
+    bodyErrors.value.push("the body is required")
+  }else{
+    bodyErrors.value=[]
+  }
+
+  if(!blogForm.value.status){
+    statusErrors.value.push("the status is required")
+  }else{
+    statusErrors.value=[]
+  }
+
+  if(bodyErrors.value.length>0 || statusErrors.value.length>0 || titleErrors.value.length>0 || !blogForm.value.id){
+    return
+  }
+
+  const formData = new FormData()
+  formData.append('id', blogForm.value.id)
+  formData.append('title', blogForm.value.title)
+  if(blogForm.value.heroImg) formData.append('heroImg', blogForm.value.heroImg!);
+  formData.append('status', blogForm.value.status)
+  formData.append('body', blogForm.value.body)
+
+  await $fetch(useRuntimeConfig().public.baseUrl + "/blogs", {
+    method: "PUT",
+    body: formData,
+    onResponse({ response }) {
+      if (response.status === 200) {
+        toast.success("Blog updated successfully")
+        open.value = false
+        refresh()
+      }else{
+        toast.error("Failed to updating blog")
+      }
+    },
+  });
+
+
+}
+
+const uploadBlog=async () => {
+
+  if(!blogForm.value.title){
+    titleErrors.value.push("the title is required")
+  }else{
+    titleErrors.value=[]
+  }
+
+  if(!blogForm.value.heroImg){
+    imgErrors.value.push("the hero image is required")
+  }else{
+    imgErrors.value=[]
+  }
+
+  if(!blogForm.value.body){
+    bodyErrors.value.push("the body is required")
+  }else{
+    bodyErrors.value=[]
+  }
+
+  if(!blogForm.value.status){
+    statusErrors.value.push("the status is required")
+  }else{
+    statusErrors.value=[]
+  }
+
+  if(bodyErrors.value.length>0 || statusErrors.value.length>0 || imgErrors.value.length>0 || titleErrors.value.length>0 ){
+    return
+  }
+
+  const formData = new FormData()
+  formData.append('title', blogForm.value.title)
+  formData.append('heroImg', blogForm.value.heroImg!)
+  formData.append('status', blogForm.value.status)
+  formData.append('body', blogForm.value.body)
+
+  await $fetch(useRuntimeConfig().public.baseUrl + "/blogs", {
+    method: "POST",
+    body: formData,
+    onResponse({ response }) {
+      if (response.status === 201) {
+        toast.success("Blog uploaded successfully")
+        open.value = false
+        refresh()
+      }else{
+        toast.error("Failed to upload blog")
+      }
+    },
+  });
+};
+
+
+const deleteBlog = async(id: string) => {
+  await $fetch(useRuntimeConfig().public.baseUrl + "/blogs/" + id, {
+    method: "DELETE",
+    onResponse({ response }) {
+      if (response.status === 200) {
+        toast.success("Blog deleted successfully")
+        refresh()
+      }else{
+        toast.error("Failed to delete blog")
+      }
+    },
+  });
+};
+
 </script>
 
 <template>
+  
   <div class="w-full h-[90%] p-2">
-    <UiDrawer>
-      <UiDrawerTrigger>
-        <UiButton class="mb-2"> <PlusCircle /> <span>New Blog</span> </UiButton>
-      </UiDrawerTrigger>
-      <UiDrawerContent class="block">
-        <UiDrawerHeader>
-          <UiDrawerTitle>New Blog</UiDrawerTitle>
-          <UiDrawerDescription>Writing a new blog</UiDrawerDescription>
-        </UiDrawerHeader>
-        <div>
-          <form>
-            <VeeField v-slot="{ componentField, errors }" name="title">
-              <Field :data-invalid="!!errors.length">
-                <FieldLabel> Title </FieldLabel>
-                <Input
-                  type="text"
-                  v-bind="componentField"
-                  :aria-invalid="!!errors.length"
-                />
-                <FieldError v-if="!!errors.length" />
-              </Field>
-            </VeeField>
+    <Teleport to="#top-bar-actions">
+      <UiDrawer v-model:open="open">
+        <UiDrawerTrigger>
+          <UiButton class="mb-2"> <PlusCircle /> <span>New Blog</span> </UiButton>
+        </UiDrawerTrigger>
+        <UiDrawerContent class="min-h-fit mx-10 px-10 py-10 ">
+          <UiDrawerHeader>
+            <UiDrawerTitle>{{ drawer.title }}</UiDrawerTitle>
+            <UiDrawerDescription>{{ drawer.subtitle }}</UiDrawerDescription>
+          </UiDrawerHeader>
 
-            <VeeField v-slot="{ handleChange, errors }" name="heroImg">
-              <Field :data-invalid="!!errors.length">
-                <FieldLabel> Hero Section Image </FieldLabel>
-                <Input
-                  type="file"
-                  @change="handleChange"
-                  :aria-invalid="!!errors.length"
-                />
-              </Field>
-            </VeeField>
+          <div class="w-full max-w-6xl max-h-screen overflow-y-scroll scrollbar-thin">
+            <form @submit.prevent="handleSubmit" class="space-y-4">
+              <VeeField name="title">
+                <Field :data-invalid="!!titleErrors.length">
+                  <FieldLabel> Title </FieldLabel>
+                  <Input
+                    @input ="()=>{titleErrors=[]}"
+                    type="text"
+                    v-model="blogForm.title"
+                    :aria-invalid="!!titleErrors.length"
+                  />
+                  <FieldError :errors="titleErrors" v-if="!!titleErrors.length" />
+                </Field>
+              </VeeField>
+              
 
-            <VeeField v-slot="{ componentField, errors }" name="status">
-              <Field :data-invalid="!!errors.length">
-                <FieldLable> Status </FieldLable>
-              </Field>
-              <Select v-bind="componentField" :aria-invalid="!!errors.length">
-                <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectLabel>Select status</SelectLabel>
-                  <SelectItem value="draft">Draft</SelectItem>
-                  <SelectItem value="published">Published</SelectItem>
-                </SelectContent>
-              </Select>
-            </VeeField>
+              <VeeField name="heroImg">
+                <Field :data-invalid="!!imgErrors.length">
+                  <FieldLabel> Hero Section Image </FieldLabel>
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    @change="(event: Event) => {
+                      const file = (event.target as HTMLInputElement).files?.[0];
+                      blogForm.heroImg = file || null;
+                      imgErrors=[]
+                    }"
+                    :aria-invalid="!!imgErrors.length"
+                  />
+                  <FieldError :errors="imgErrors" v-if="!!imgErrors.length" />
+                </Field>
+              </VeeField>
 
-            <VeeField v-slot="{ componentField, errors }" name="body">
-            </VeeField>
-          </form>
-        </div>
-      </UiDrawerContent>
-    </UiDrawer>
+              <VeeField name="status">
+                <Field :data-invalid="!!statusErrors.length">
+                  <UiFieldLabel> Status </UiFieldLabel>
+                
+                  <Select v-model:model-value="blogForm.status" :aria-invalid="!!statusErrors.length">
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectLabel>Select status</SelectLabel>
+                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="publish">Published</SelectItem>
+                      <SelectItem value="archived">Archived</SelectItem>
+                    </SelectContent>
+                  </Select>
 
+                  <FieldError :errors="statusErrors" v-if="!!statusErrors.length" />
+                </Field>
+              </VeeField>
+
+              <VeeField name="body">
+                <Field :data-invalid="!!bodyErrors.length">
+                  <UiFieldLabel> Body </UiFieldLabel>
+                  <div ref="editorElement" class="max-h-[80dvh] overflow-y-scroll scrollbar-thin"></div>
+                  <FieldError :errors="bodyErrors" v-if="!!bodyErrors.length" />
+                </Field>
+              </VeeField>
+              <UiButton type="submit">Submit</UiButton>
+            </form>
+          </div>
+        </UiDrawerContent>
+      </UiDrawer>
+    </Teleport>  
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       <div v-for="item in (data as any)?.content">
         <UiDrawer>
-          <UiDrawerTrigger as-child>
+          
             <div
-              class="w-full h-96 bg-white rounded-2xl shadow-lg shadow-gray-300 hover:cursor-pointer transition-all duration-200"
+              class="w-full h-90 bg-white rounded-2xl shadow-lg shadow-gray-300 hover:cursor-pointer transition-all duration-200"
             >
+            <UiDrawerTrigger as-child>
               <div class="h-[60%] w-full bg-green-400">
                 <NuxtImg
                   format="webp"
@@ -111,17 +322,25 @@ const deleteBlog = (id: string) => {};
                   {{ item.title }}
                 </h2>
               </div>
+            </UiDrawerTrigger>
+
               <div class="flex justify-end">
-                <div class="w-fit h-fit m-2">
-                  <UiButton size="icon" class="me-2">
-                    <Edit :size="16" />
-                  </UiButton>
+                <div class="w-fit h-fit flex flex-row gap-5 me-2">
+                  
+                    <Edit :size="16" @click="()=>{
+                      blogForm.id=item.id
+                      blogForm.title=item.title
+                      blogForm.status=item.status
+                      blogForm.body=item.body
+                      open=true
+                    }"/>
+                  
 
                   <UiAlertDialog>
                     <UiAlertDialogTrigger as-child>
-                      <UiButton>
+                      
                         <Trash2 :size="16" />
-                      </UiButton>
+                      
                     </UiAlertDialogTrigger>
 
                     <UiAlertDialogContent>
@@ -144,7 +363,7 @@ const deleteBlog = (id: string) => {};
                 </div>
               </div>
             </div>
-          </UiDrawerTrigger>
+          
 
           <UiDrawerContent class="">
             <div class="px-5 md:px-20 my-5 overflow-y-scroll">

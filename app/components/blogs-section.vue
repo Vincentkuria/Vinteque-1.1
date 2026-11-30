@@ -26,7 +26,7 @@ const scrollRight = () => {
 };
 
 const { data, status, refresh } = await useFetch(
-  useRuntimeConfig().public.baseUrl + `/blogs/published`,
+  useRuntimeConfig().public.baseUrl + `/public/blogs/published`,
   {
     method: "get",
     headers: {

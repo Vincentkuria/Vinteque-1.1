@@ -155,7 +155,7 @@ const faqs = [
 ];
 
 const { data: testimonialData, status: testimonialStatus } = await useFetch(
-  useRuntimeConfig().public.baseUrl + "/testimonials",
+  useRuntimeConfig().public.baseUrl + "/public/testimonials",
   {
     method: "get",
     headers: {

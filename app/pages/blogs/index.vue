@@ -18,12 +18,12 @@ useHead({
 });
 
 const currentPage = ref<number>(0);
-const mainArticle = ref();
+const mainArticle = ref<any | null>(null);
 const pageLimit = ref(15);
 
 if (currentPage.value == 0) {
   const { data: latestData, status: latestDataStatus } = await useFetch(
-    useRuntimeConfig().public.baseUrl + `/blogs/published`,
+    useRuntimeConfig().public.baseUrl + `/public/blogs/published`,
     {
       method: "get",
       headers: {
@@ -43,7 +43,7 @@ if (currentPage.value == 0) {
 }
 
 const { data, status } = await useFetch(
-  useRuntimeConfig().public.baseUrl + `/blogs/published`,
+  useRuntimeConfig().public.baseUrl + `/public/blogs/published`,
   {
     method: "get",
     headers: {
@@ -51,7 +51,7 @@ const { data, status } = await useFetch(
     },
     query: () => ({
       size: pageLimit.value,
-      page: currentPage.value - 1,
+      page: currentPage.value,
     }),
     timeout: 3000,
   },
@@ -80,7 +80,7 @@ if (status.value == "success" && currentPage.value == 0) {
           </h1>
         </div>
 
-        <div v-if="currentPage == 0" class="flex flex-col md:flex-row gap-10">
+        <div v-if="currentPage == 0 && mainArticle" class="flex flex-col md:flex-row gap-10">
           <div>
             <NuxtLink :to="`/blogs/${mainArticle?.id}`">
               <div class="w-full md:w-[40vw] my-5 h-fit hover:cursor-pointer">
@@ -114,7 +114,7 @@ if (status.value == "success" && currentPage.value == 0) {
             <div v-for="item in subMainArticle">
               <NuxtLink
                 :to="`/blogs/${item.id}`"
-                class="py-10 flex flex-row justify-around hover:cursor-pointer border-b-1 border-blue-950"
+                class="py-10 flex flex-row justify-around hover:cursor-pointer border-b border-blue-950"
               >
                 <div class="h-30 w-92 bg-gray-400">
                   <NuxtImg

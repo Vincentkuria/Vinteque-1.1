@@ -19,42 +19,9 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useClipboard } from "@vueuse/core";
+import { toast } from "vue-sonner";
 
 const { copy, copied } = useClipboard({ legacy: true });
-
-enum funnelType {
-  INBOUND,
-  OUTBOUND,
-  INOUTBOUND,
-}
-
-type Comment = {
-  id: string;
-  text: string;
-  dateTime: string;
-};
-
-type StageComments = {
-  stageId: string;
-  stageName: string;
-  comments: Comment[];
-};
-
-type Lead = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  company: string;
-  role: string;
-  source: string;
-  funnel: funnelType;
-  comments: StageComments[];
-  currentStage: string;
-  dateAdded: string;
-  lastContacted: string;
-  updated_at: string;
-};
 
 const props = defineProps({
   lead: {
@@ -78,17 +45,32 @@ function formatDateTime(dateTime: string | null | undefined) {
   }).format(new Date(dateTime));
 }
 
-function addComment() {
+const addComment= async () => {
   const text = newComment.value.trim();
 
   if (!text) {
     return;
   }
 
-  //TODO: Send the new comment to the backend API for persistence
-  //also update the lead's comments in the frontend state
-
-  newComment.value = "";
+  await $fetch("/myapi/leads/comment", {
+    method: "POST",
+    body: {
+      leadId: props.lead.id,
+      stageName: props.lead.currentStage,
+      commentText: text,
+    },
+    onResponse({ response}){
+      if(response.ok){
+        props.lead.comments=response._data.lead.comments
+        props.lead.lastContacted=response._data.lead.lastContacted
+        console.log(response)
+        newComment.value = "";
+        toast.success("Comment added successfully");
+      }else{
+        toast.error("Failed to add comment");
+      }
+    }
+  });
 }
 
 const test = () => {

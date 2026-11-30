@@ -2,23 +2,11 @@
 import { Upload } from 'lucide-vue-next';
 import { Button } from './ui/button';
 import { InputGroup, InputGroupInput } from './ui/input-group';
-import Badge from './ui/badge/Badge.vue';
 
 const { data, status, refresh } = useFetch("/myapi/stages", {
   method: "GET",
 });
 
-type Stage = {
-  id: string;
-  name: string;
-  funnel: funnelType;
-};
-
-enum funnelType {
-  INBOUND,
-  OUTBOUND,
-  INOUTBOUND,
-}
 const xlsxfile=ref()
 const importMessage=ref()
 const importSuccess=ref<boolean|null>(null)
@@ -91,17 +79,17 @@ const downloadFailedRows = (failedFile:string|null) => {
         />
       </div>
     </div>
-  </div>
 
-  <Teleport to="#top-bar-actions">
-  <InputGroup >
-    <InputGroupInput type="file" accept=".xlsx" @change="uploadFileChanged"/>
-    <InputGroupAddon>
-      <Button @click="handleFileUpload()" size="icon" class="hover:cursor-pointer">
-        <Upload/>
-      </Button>
-    </InputGroupAddon>
-  </InputGroup>
-  <span v-if="importSuccess!==null" :class="importSuccess?'text-green-500' : 'text-red-500'" class="text-xs">{{ importMessage }}</span>
+    <Teleport to="#top-bar-actions" defer>
+    <InputGroup >
+      <InputGroupInput type="file" accept=".xlsx" @change="uploadFileChanged"/>
+      <InputGroupAddon>
+        <Button @click="handleFileUpload()" size="icon" class="hover:cursor-pointer">
+          <Upload/>
+        </Button>
+      </InputGroupAddon>
+    </InputGroup>
+    <span v-if="importSuccess!==null" :class="importSuccess?'text-green-500' : 'text-red-500'" class="text-xs">{{ importMessage }}</span> 
   </Teleport>
+  </div> 
 </template>

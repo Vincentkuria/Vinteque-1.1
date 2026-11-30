@@ -31,7 +31,7 @@ const {
   pending,
   status: softwareStatus,
   refresh: softwareRefresh,
-} = await useFetch(useRuntimeConfig().public.baseUrl + `/software/published`, {
+} = await useFetch(useRuntimeConfig().public.baseUrl + `/public/software/published`, {
   method: "get",
   headers: {
     "Content-Type": "application/json",

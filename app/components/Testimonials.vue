@@ -73,7 +73,7 @@ const onSubmit = handleSubmit(async (data) => {
 </script>
 <template>
   <div class="w-full h-full overflow-y-scroll">
-    <div>
+    <Teleport to="#top-bar-actions">
       <UiDialog v-model:open="openDialog">
         <form>
           <UiDialogTrigger as-child>
@@ -101,7 +101,8 @@ const onSubmit = handleSubmit(async (data) => {
           </UiDialogContent>
         </form>
       </UiDialog>
-    </div>
+    </Teleport>
+    
     <UiItem
       v-if="status == 'pending'"
       v-for="n in 3"

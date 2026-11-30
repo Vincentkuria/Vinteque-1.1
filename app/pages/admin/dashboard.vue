@@ -12,6 +12,7 @@ import Casestudies from "~/components/Casestudies.vue";
 import Jobs from "~/components/Jobs.vue";
 import Messages from "~/components/Messages.vue";
 import SalesFunnel from "~/components/sales-funnel.vue";
+import Testimonials from "~/components/Testimonials.vue";
 
 definePageMeta({
   layout: "admin",
@@ -36,7 +37,7 @@ const { data } = await useFetch(
   },
 );
 
-const currentTab = ref<Sidebar>(Sidebar.funnel);
+const currentTab = ref<Sidebar>(Sidebar.messages);
 </script>
 
 <template>
@@ -59,25 +60,8 @@ const currentTab = ref<Sidebar>(Sidebar.funnel);
           </UiSidebarMenuItem>
         </UiSidebarMenu>
       </UiSidebarHeader>
+
       <UiSidebarContent>
-        <UiSidebarGroup>
-          <UiSidebarGroupLabel>Sales</UiSidebarGroupLabel>
-          <UiSidebarGroupContent>
-            <UiSidebarMenu>
-              <UiSidebarMenuItem>
-                <UiSidebarMenuButton
-                  @click="currentTab = Sidebar.funnel"
-                  as-child
-                >
-                  <a href="#">
-                    <Funnel />
-                    <span>Sales Funnel</span>
-                  </a>
-                </UiSidebarMenuButton>
-              </UiSidebarMenuItem>
-            </UiSidebarMenu>
-          </UiSidebarGroupContent>
-        </UiSidebarGroup>
 
         <UiSidebarGroup>
           <UiSidebarGroupLabel>General</UiSidebarGroupLabel>
@@ -108,6 +92,25 @@ const currentTab = ref<Sidebar>(Sidebar.funnel);
                   <a href="#">
                     <Workflow />
                     <span>Jobs</span>
+                  </a>
+                </UiSidebarMenuButton>
+              </UiSidebarMenuItem>
+            </UiSidebarMenu>
+          </UiSidebarGroupContent>
+        </UiSidebarGroup>
+
+        <UiSidebarGroup>
+          <UiSidebarGroupLabel>Sales</UiSidebarGroupLabel>
+          <UiSidebarGroupContent>
+            <UiSidebarMenu>
+              <UiSidebarMenuItem>
+                <UiSidebarMenuButton
+                  @click="currentTab = Sidebar.funnel"
+                  as-child
+                >
+                  <a href="#">
+                    <Funnel />
+                    <span>Sales Funnel</span>
                   </a>
                 </UiSidebarMenuButton>
               </UiSidebarMenuItem>
@@ -185,12 +188,16 @@ const currentTab = ref<Sidebar>(Sidebar.funnel);
       </header>
 
       <div class="flex-1 flex-col overflow-y-scroll">
-        <SalesFunnel v-if="currentTab == Sidebar.funnel" />
-        <Messages v-if="currentTab == Sidebar.messages" />
-        <Jobs v-else-if="currentTab == Sidebar.jobs" />
-        <Casestudies v-else-if="currentTab == Sidebar.casestudies" />
-        <Testimonials v-else-if="currentTab == Sidebar.testimonials" />
-        <Blogs v-else-if="currentTab == Sidebar.blogs" />
+        <component
+          :is="{
+            [Sidebar.funnel]: SalesFunnel,
+            [Sidebar.messages]: Messages,
+            [Sidebar.jobs]: Jobs,
+            [Sidebar.casestudies]: Casestudies,
+            [Sidebar.testimonials]: Testimonials,
+            [Sidebar.blogs]: Blogs,
+          }[currentTab]"
+        />
       </div>
     </UiSidebarInset>
   </UiSidebarProvider>

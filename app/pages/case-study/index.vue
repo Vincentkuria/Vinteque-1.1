@@ -15,9 +15,9 @@ useHead({
 });
 
 const { data, error, pending, status } = await useFetch(
-  useRuntimeConfig().public.baseUrl + `/software/published`,
+  useRuntimeConfig().public.baseUrl + `/public/software/published`,
   {
-    method: "get",
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
     },
