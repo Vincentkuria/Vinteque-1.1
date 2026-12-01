@@ -1,7 +1,7 @@
 export enum funnelType {
-  INBOUND="INBOUND",
-  OUTBOUND="OUTBOUND",
-  INOUTBOUND="INOUTBOUND",
+  INBOUND = "INBOUND",
+  OUTBOUND = "OUTBOUND",
+  INOUTBOUND = "INOUTBOUND",
 }
 
 export type Stage = {

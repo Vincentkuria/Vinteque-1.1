@@ -80,7 +80,10 @@ if (status.value == "success" && currentPage.value == 0) {
           </h1>
         </div>
 
-        <div v-if="currentPage == 0 && mainArticle" class="flex flex-col md:flex-row gap-10">
+        <div
+          v-if="currentPage == 0 && mainArticle"
+          class="flex flex-col md:flex-row gap-10"
+        >
           <div>
             <NuxtLink :to="`/blogs/${mainArticle?.id}`">
               <div class="w-full md:w-[40vw] my-5 h-fit hover:cursor-pointer">

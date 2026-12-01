@@ -31,13 +31,16 @@ const {
   pending,
   status: softwareStatus,
   refresh: softwareRefresh,
-} = await useFetch(useRuntimeConfig().public.baseUrl + `/public/software/published`, {
-  method: "get",
-  headers: {
-    "Content-Type": "application/json",
+} = await useFetch(
+  useRuntimeConfig().public.baseUrl + `/public/software/published`,
+  {
+    method: "get",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    timeout: 3000,
   },
-  timeout: 3000,
-});
+);
 
 const customStyling = (logoUrl: string) => {
   const img = useRuntimeConfig().public.baseUrl + `/${logoUrl}`;

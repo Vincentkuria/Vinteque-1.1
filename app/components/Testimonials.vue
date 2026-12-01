@@ -13,12 +13,14 @@ const { data, status, refresh } = await useFetch(
   useRuntimeConfig().public.baseUrl + "/testimonials",
   {
     method: "GET",
+    credentials: "include",
   },
 );
 
 const deleteTestimonial = async (id: number) => {
   await $fetch(useRuntimeConfig().public.baseUrl + "/testimonials/" + id, {
     method: "DELETE",
+    credentials: "include",
     onResponse({ response }) {
       if (response.status == 204) {
         refresh();
@@ -61,6 +63,7 @@ const onSubmit = handleSubmit(async (data) => {
   await $fetch(useRuntimeConfig().public.baseUrl + "/testimonials", {
     method: "POST",
     body: formData,
+    credentials: "include",
     onResponse({ response }) {
       if (response.status == 201) {
         toast.success("Testimonial created successfully ");
@@ -102,7 +105,7 @@ const onSubmit = handleSubmit(async (data) => {
         </form>
       </UiDialog>
     </Teleport>
-    
+
     <UiItem
       v-if="status == 'pending'"
       v-for="n in 3"

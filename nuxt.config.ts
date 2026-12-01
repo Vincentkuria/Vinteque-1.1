@@ -3,7 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
   compatibilityDate: "2025-05-15",
   devtools: { enabled: true },
-  css: ["~/assets/css/main.css",'quill/dist/quill.snow.css'],
+  css: ["~/assets/css/main.css", "quill/dist/quill.snow.css"],
 
   site: {
     url: "https://vinteque.com/",
@@ -45,7 +45,7 @@ export default defineNuxtConfig({
       posthogPublicKey: "phc_5XLrt4fe8m5Z2TfWcCkFiAAekPCJu9tapC5BSoHSV4O",
       posthogHost: "https://vinteque.com/abz",
       posthogDefaults: "2025-05-24",
-      baseUrl: "/myapi",
+      baseUrl: "http://localhost/api",
     },
   },
 });

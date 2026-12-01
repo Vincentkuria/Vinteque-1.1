@@ -105,7 +105,7 @@ const submit = async (values: any) => {
   values.phone = phone.value.value;
   console.log(values);
   const response = await $fetch(
-    useRuntimeConfig().public.baseUrl + `/messages`,
+    useRuntimeConfig().public.baseUrl + `/public/messages`,
     {
       method: "POST",
       headers: {
@@ -113,7 +113,7 @@ const submit = async (values: any) => {
       },
       body: values,
       onResponse({ response }) {
-        if (response.status >= 200 && response.status < 300) {
+        if (response.status == 201) {
           //@ts-ignore
           if (typeof window.fbq === "function") {
             //@ts-ignore
@@ -179,9 +179,7 @@ const schema = yup.object({
           <NavigationMenuItem>
             <NavigationMenuTrigger>Services</NavigationMenuTrigger>
             <NavigationMenuContent>
-              <ul
-                class="grid w-100 gap-3 p-4 md:w-125 md:grid-cols-2 lg:w-150"
-              >
+              <ul class="grid w-100 gap-3 p-4 md:w-125 md:grid-cols-2 lg:w-150">
                 <li v-for="service in services" :key="service.title">
                   <NavigationMenuLink as-child>
                     <a

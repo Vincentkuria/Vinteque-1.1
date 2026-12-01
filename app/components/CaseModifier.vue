@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { ref, computed, watch } from "vue";
 import { toast } from "vue-sonner";
@@ -17,12 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface Software {
   id?: string;
@@ -125,9 +119,7 @@ watch(
     showcaseFiles.value = [];
 
     imagePreviews.value = {
-      logo: software?.logo
-        ? `${config.public.baseUrl}/${software.logo}`
-        : "",
+      logo: software?.logo ? `${config.public.baseUrl}/${software.logo}` : "",
       aboutImg: software?.aboutImg
         ? `${config.public.baseUrl}/${software.aboutImg}`
         : "",
@@ -147,10 +139,7 @@ watch(
 );
 
 // Handle single image selection
-const setImage = (
-  field: keyof typeof imageFiles.value,
-  event: Event,
-) => {
+const setImage = (field: keyof typeof imageFiles.value, event: Event) => {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
 
@@ -194,10 +183,7 @@ const removeShowcaseImage = (index: number) => {
   if (index < form.value.showcaseImgs.length) {
     form.value.showcaseImgs.splice(index, 1);
   } else {
-    showcaseFiles.value.splice(
-      index - form.value.showcaseImgs.length,
-      1,
-    );
+    showcaseFiles.value.splice(index - form.value.showcaseImgs.length, 1);
   }
 };
 
@@ -277,7 +263,6 @@ const submit = async () => {
     showcaseFiles.value.forEach((file) => {
       formData.append("showcaseImgs", file);
     });
-    
 
     // Achievements
     form.value.achievements.forEach((achievement) => {
@@ -289,11 +274,16 @@ const submit = async () => {
       formData.append("id", id);
     }
 
-    console.log("Submitting form data:", Object.fromEntries(formData.entries()));
-    const response = await $fetch( useRuntimeConfig().public.baseUrl + "/software",
+    console.log(
+      "Submitting form data:",
+      Object.fromEntries(formData.entries()),
+    );
+    const response = await $fetch(
+      useRuntimeConfig().public.baseUrl + "/software",
       {
         method: id ? "PUT" : "POST",
         body: formData,
+        credentials: "include",
       },
     );
 
@@ -305,9 +295,7 @@ const submit = async () => {
 
     emit("success", response);
   } catch (error: any) {
-    toast.error(
-      error?.data?.message ?? "Something went wrong",
-    );
+    toast.error(error?.data?.message ?? "Something went wrong");
   } finally {
     loading.value = false;
   }
@@ -316,7 +304,6 @@ const submit = async () => {
 
 <template>
   <form class="space-y-6" @submit.prevent="submit">
-
     <!-- BASIC INFORMATION -->
     <Card>
       <CardHeader>
@@ -336,10 +323,7 @@ const submit = async () => {
 
         <div class="space-y-2">
           <Label>Location</Label>
-          <Input
-            v-model="form.location"
-            placeholder="Nairobi, Kenya"
-          />
+          <Input v-model="form.location" placeholder="Nairobi, Kenya" />
         </div>
 
         <div class="space-y-2">
@@ -366,7 +350,6 @@ const submit = async () => {
       </CardHeader>
 
       <CardContent class="grid gap-6 md:grid-cols-2">
-
         <div class="space-y-2">
           <Label>Company Logo</Label>
           <Input
@@ -402,11 +385,7 @@ const submit = async () => {
         <div class="space-y-2">
           <Label>Bar Color</Label>
           <div class="flex gap-2">
-            <Input
-              v-model="form.barColor"
-              type="color"
-              class="w-14 p-1"
-            />
+            <Input v-model="form.barColor" type="color" class="w-14 p-1" />
             <Input v-model="form.barColor" />
           </div>
         </div>
@@ -422,7 +401,6 @@ const submit = async () => {
             <Input v-model="form.showcaseBgColor" />
           </div>
         </div>
-
       </CardContent>
     </Card>
 
@@ -561,11 +539,7 @@ const submit = async () => {
           </Button>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          @click="addAchievement"
-        >
+        <Button type="button" variant="outline" @click="addAchievement">
           + Add Achievement
         </Button>
       </CardContent>
@@ -578,7 +552,6 @@ const submit = async () => {
       </CardHeader>
 
       <CardContent class="space-y-6">
-
         <div class="space-y-2">
           <Label>Mockup Image</Label>
           <Input
@@ -623,7 +596,6 @@ const submit = async () => {
             placeholder="Describe the software and its impact..."
           />
         </div>
-
       </CardContent>
     </Card>
 
@@ -631,21 +603,12 @@ const submit = async () => {
     <div class="flex justify-end gap-3">
       <UiAlertDialog>
         <UiAlertDialogTrigger as-child>
-          
-          <Button
-            type="button"
-            variant="outline"
-            >
-            Cancel
-          </Button>
-          
+          <Button type="button" variant="outline"> Cancel </Button>
         </UiAlertDialogTrigger>
 
         <UiAlertDialogContent>
           <UiAlertDialogHeader>
-            <UiAlertDialogTitle
-              >Discard Changes?</UiAlertDialogTitle
-            >
+            <UiAlertDialogTitle>Discard Changes?</UiAlertDialogTitle>
             <UiAlertDialogDescription>
               Note: Changes will not be saved
             </UiAlertDialogDescription>
@@ -661,34 +624,22 @@ const submit = async () => {
 
       <UiAlertDialog>
         <UiAlertDialogTrigger as-child>
-          
-          <Button
-            type="button"
-            variant="outline"
-            >
-            Reset
-          </Button>
-          
+          <Button type="button" variant="outline"> Reset </Button>
         </UiAlertDialogTrigger>
 
         <UiAlertDialogContent>
           <UiAlertDialogHeader>
-            <UiAlertDialogTitle
-              >Reset Form?</UiAlertDialogTitle
-            >
+            <UiAlertDialogTitle>Reset Form?</UiAlertDialogTitle>
             <UiAlertDialogDescription>
               Note: Changes will not be saved
             </UiAlertDialogDescription>
           </UiAlertDialogHeader>
           <UiAlertDialogFooter>
             <UiAlertDialogCancel> No </UiAlertDialogCancel>
-            <UiAlertDialogAction @click="resetForm">
-              Yes
-            </UiAlertDialogAction>
+            <UiAlertDialogAction @click="resetForm"> Yes </UiAlertDialogAction>
           </UiAlertDialogFooter>
         </UiAlertDialogContent>
       </UiAlertDialog>
-      
 
       <Button type="submit" :disabled="loading">
         {{
@@ -700,6 +651,5 @@ const submit = async () => {
         }}
       </Button>
     </div>
-
   </form>
 </template>

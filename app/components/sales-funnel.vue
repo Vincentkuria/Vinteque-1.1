@@ -1,70 +1,74 @@
 <script setup lang="ts">
-import { Upload } from 'lucide-vue-next';
-import { Button } from './ui/button';
-import { InputGroup, InputGroupInput } from './ui/input-group';
+import { Upload } from "lucide-vue-next";
+import { Button } from "./ui/button";
+import { InputGroup, InputGroupInput } from "./ui/input-group";
 
-const { data, status, refresh } = useFetch("/myapi/stages", {
+const baseUrl = useRuntimeConfig().public.baseUrl;
+
+const { data, status, refresh } = useFetch("${baseUrl}/stages", {
   method: "GET",
+  credentials: "include",
 });
 
-const xlsxfile=ref()
-const importMessage=ref()
-const importSuccess=ref<boolean|null>(null)
-const uploadFileChanged= (event:Event)=>{
-  importSuccess.value=null
-  const input = event.target as HTMLInputElement
-  xlsxfile.value= input.files?.[0]
-}
+const xlsxfile = ref();
+const importMessage = ref();
+const importSuccess = ref<boolean | null>(null);
+const uploadFileChanged = (event: Event) => {
+  importSuccess.value = null;
+  const input = event.target as HTMLInputElement;
+  xlsxfile.value = input.files?.[0];
+};
 
 const handleFileUpload = async () => {
-  if (!xlsxfile.value) return
+  if (!xlsxfile.value) return;
 
-  const formData = new FormData()
-  formData.append('file', xlsxfile.value)
+  const formData = new FormData();
+  formData.append("file", xlsxfile.value);
 
   try {
-    const response = await fetch('/myapi/leads/import', {
-      method: 'POST',
+    const response = await fetch("${baseUrl}/leads/import", {
+      method: "POST",
       body: formData,
-    })
+      credentials: "include",
+    });
 
     if (!response.ok) {
-      throw new Error('File upload failed')
+      throw new Error("File upload failed");
     }
 
-    const result = await response.json()
-    importMessage.value=result.message
-    importSuccess.value=result.success
-    downloadFailedRows(result.failedFile)
-    refresh()
+    const result = await response.json();
+    importMessage.value = result.message;
+    importSuccess.value = result.success;
+    downloadFailedRows(result.failedFile);
+    refresh();
   } catch (error) {
-    console.error(error)
+    console.error(error);
   }
-}
+};
 
-const downloadFailedRows = (failedFile:string|null) => {
-  if (!failedFile) return
+const downloadFailedRows = (failedFile: string | null) => {
+  if (!failedFile) return;
 
-  const binary = atob(failedFile)
-  const bytes = new Uint8Array(binary.length)
+  const binary = atob(failedFile);
+  const bytes = new Uint8Array(binary.length);
 
   for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i)
+    bytes[i] = binary.charCodeAt(i);
   }
 
   const blob = new Blob([bytes], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-  })
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
 
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
 
-  link.href = url
-  link.download = 'failed-rows.xlsx'
-  link.click()
+  link.href = url;
+  link.download = "failed-rows.xlsx";
+  link.click();
 
-  URL.revokeObjectURL(url)
-}
+  URL.revokeObjectURL(url);
+};
 </script>
 
 <template>
@@ -81,15 +85,28 @@ const downloadFailedRows = (failedFile:string|null) => {
     </div>
 
     <Teleport to="#top-bar-actions" defer>
-    <InputGroup >
-      <InputGroupInput type="file" accept=".xlsx" @change="uploadFileChanged"/>
-      <InputGroupAddon>
-        <Button @click="handleFileUpload()" size="icon" class="hover:cursor-pointer">
-          <Upload/>
-        </Button>
-      </InputGroupAddon>
-    </InputGroup>
-    <span v-if="importSuccess!==null" :class="importSuccess?'text-green-500' : 'text-red-500'" class="text-xs">{{ importMessage }}</span> 
-  </Teleport>
-  </div> 
+      <InputGroup>
+        <InputGroupInput
+          type="file"
+          accept=".xlsx"
+          @change="uploadFileChanged"
+        />
+        <InputGroupAddon>
+          <Button
+            @click="handleFileUpload()"
+            size="icon"
+            class="hover:cursor-pointer"
+          >
+            <Upload />
+          </Button>
+        </InputGroupAddon>
+      </InputGroup>
+      <span
+        v-if="importSuccess !== null"
+        :class="importSuccess ? 'text-green-500' : 'text-red-500'"
+        class="text-xs"
+        >{{ importMessage }}</span
+      >
+    </Teleport>
+  </div>
 </template>

@@ -25,7 +25,7 @@ const submit = async (values: any) => {
 
   values.phone = phone.value.value;
   const response = await $fetch(
-    useRuntimeConfig().public.baseUrl + `/messages`,
+    useRuntimeConfig().public.baseUrl + `/public/messages`,
     {
       method: "POST",
       headers: {

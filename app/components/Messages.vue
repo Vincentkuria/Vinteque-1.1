@@ -16,6 +16,7 @@ const { refresh, data, status } = await useFetch(
       page: currentPage.value - 1,
       size: pageSize.value,
     }),
+    credentials: "include",
   },
 );
 
@@ -71,6 +72,7 @@ const messageItemClicked = async (message: any) => {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         onResponse({ response }) {
           if (response?.status == 200) {
             messages.value.forEach((m, index) => {
@@ -100,6 +102,7 @@ function addMessage(message: any) {
 const deleteMessage = async (id: number) => {
   await $fetch(useRuntimeConfig().public.baseUrl + "/messages/" + id, {
     method: "DELETE",
+    credentials: "include",
     onResponse({ response }) {
       if (response?.status == 204) {
         messages.value.forEach((m, index) => {

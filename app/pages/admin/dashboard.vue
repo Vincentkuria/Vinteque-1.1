@@ -16,6 +16,7 @@ import Testimonials from "~/components/Testimonials.vue";
 
 definePageMeta({
   layout: "admin",
+  middleware: ["admin-auth"],
 });
 
 enum Sidebar {
@@ -34,6 +35,7 @@ const { data } = await useFetch(
     headers: {
       "Content-Type": "application/json",
     },
+    credentials: "include",
   },
 );
 
@@ -62,7 +64,6 @@ const currentTab = ref<Sidebar>(Sidebar.messages);
       </UiSidebarHeader>
 
       <UiSidebarContent>
-
         <UiSidebarGroup>
           <UiSidebarGroupLabel>General</UiSidebarGroupLabel>
           <UiSidebarGroupContent>
@@ -189,14 +190,16 @@ const currentTab = ref<Sidebar>(Sidebar.messages);
 
       <div class="flex-1 flex-col overflow-y-scroll">
         <component
-          :is="{
-            [Sidebar.funnel]: SalesFunnel,
-            [Sidebar.messages]: Messages,
-            [Sidebar.jobs]: Jobs,
-            [Sidebar.casestudies]: Casestudies,
-            [Sidebar.testimonials]: Testimonials,
-            [Sidebar.blogs]: Blogs,
-          }[currentTab]"
+          :is="
+            {
+              [Sidebar.funnel]: SalesFunnel,
+              [Sidebar.messages]: Messages,
+              [Sidebar.jobs]: Jobs,
+              [Sidebar.casestudies]: Casestudies,
+              [Sidebar.testimonials]: Testimonials,
+              [Sidebar.blogs]: Blogs,
+            }[currentTab]
+          "
         />
       </div>
     </UiSidebarInset>

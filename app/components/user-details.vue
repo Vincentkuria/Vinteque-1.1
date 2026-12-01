@@ -23,6 +23,8 @@ import { toast } from "vue-sonner";
 
 const { copy, copied } = useClipboard({ legacy: true });
 
+const baseUrl = useRuntimeConfig().public.baseUrl;
+
 const props = defineProps({
   lead: {
     type: Object as PropType<Lead>,
@@ -45,33 +47,34 @@ function formatDateTime(dateTime: string | null | undefined) {
   }).format(new Date(dateTime));
 }
 
-const addComment= async () => {
+const addComment = async () => {
   const text = newComment.value.trim();
 
   if (!text) {
     return;
   }
 
-  await $fetch("/myapi/leads/comment", {
+  await $fetch("${baseUrl}/leads/comment", {
     method: "POST",
     body: {
       leadId: props.lead.id,
       stageName: props.lead.currentStage,
       commentText: text,
     },
-    onResponse({ response}){
-      if(response.ok){
-        props.lead.comments=response._data.lead.comments
-        props.lead.lastContacted=response._data.lead.lastContacted
-        console.log(response)
+    credentials: "include",
+    onResponse({ response }) {
+      if (response.ok) {
+        props.lead.comments = response._data.lead.comments;
+        props.lead.lastContacted = response._data.lead.lastContacted;
+        console.log(response);
         newComment.value = "";
         toast.success("Comment added successfully");
-      }else{
+      } else {
         toast.error("Failed to add comment");
       }
-    }
+    },
   });
-}
+};
 
 const test = () => {
   console.log("hello world");
