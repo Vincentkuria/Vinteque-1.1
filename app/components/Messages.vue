@@ -33,6 +33,9 @@ watch(
 onMounted(() => {
   eventSource = new EventSource(
     useRuntimeConfig().public.baseUrl + "/messages/sse",
+    {
+      withCredentials: true,
+    }
   );
   eventSource.addEventListener("new_message", (event) => {
     const message = JSON.parse(event.data);

@@ -98,7 +98,7 @@ const submit = async (values: any) => {
     </div>
 
     <div
-      v-if="(data as any)?.totalElements == 0"
+      v-if="(data as any)?.totalElements == 0 || !data"
       class="h-[50vh] flex justify-center items-center bg-zinc-300 shadow drop-shadow-black m-5"
     >
       <p class="text-2xl font-Berlin-sans-fb text-gray-400">
